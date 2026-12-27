@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="416" viewBox="0 0 1024 416" role="img" aria-labelledby="title desc" font-family="Segoe UI, Arial, sans-serif">
+  <title id="title">Less text in 4 of 6 synthetic tasks</title>
+  <desc id="desc">6/6 checks passed. Bars share one character scale. Counts include commands and skill instructions. Git rows measure status counts only.</desc>
+  <rect width="1024" height="416" rx="14" fill="#111d2b"/>
+  <text x="32" y="48" font-size="29" fill="#f4f7fb" font-weight="700">Less text in 4 of 6 synthetic tasks</text>
+  <path d="M791 38l5 5 10-12" fill="none" stroke="#5ce0be" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="820" y="44" font-size="18" fill="#5ce0be" font-weight="600">6/6 checks passed</text>
+  <text x="32" y="92" font-size="17" fill="#b2c2d3" font-weight="600">Task</text>
+  <text x="266" y="92" font-size="17" fill="#b2c2d3" font-weight="600">Before (chars)</text>
+  <text x="566" y="92" font-size="17" fill="#b2c2d3" font-weight="600">With skill (chars)</text>
+  <text x="992" y="92" font-size="17" fill="#b2c2d3" font-weight="600" text-anchor="end">Change</text>
+  <path d="M32 107H992 M32 357H992" stroke="#354558"/>
+  <g><title>One changed test · output-delta · check passed</title>
+  <text x="32" y="138" font-size="19" fill="#f4f7fb" font-weight="400">One changed test</text>
+  <rect x="266" y="126" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="266" y="126" width="176.00" height="10" rx="3" fill="#95b5de"/>
+  <text x="526" y="138" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">12,047</text>
+  <rect x="566" y="126" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="566" y="126" width="19.52" height="10" rx="3" fill="#5ce0be"/>
+  <text x="826" y="138" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">1,336</text>
+  <text x="992" y="138" font-size="19" fill="#5ce0be" font-weight="600" text-anchor="end" font-family="Consolas, Menlo, monospace">−88.9%</text>
+  </g>
+  <g><title>Long log search · focused-read · check passed</title>
+  <text x="32" y="178" font-size="19" fill="#f4f7fb" font-weight="400">Long log search</text>
+  <rect x="266" y="166" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="266" y="166" width="109.31" height="10" rx="3" fill="#95b5de"/>
+  <text x="526" y="178" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">7,482</text>
+  <rect x="566" y="166" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="566" y="166" width="18.55" height="10" rx="3" fill="#5ce0be"/>
+  <text x="826" y="178" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">1,270</text>
+  <text x="992" y="178" font-size="19" fill="#5ce0be" font-weight="600" text-anchor="end" font-family="Consolas, Menlo, monospace">−83.0%</text>
+  </g>
+  <g><title>Figure references · figure-evidence · check passed</title>
+  <text x="32" y="218" font-size="19" fill="#f4f7fb" font-weight="400">Figure references</text>
+  <rect x="266" y="206" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="266" y="206" width="104.81" height="10" rx="3" fill="#95b5de"/>
+  <text x="526" y="218" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">7,174</text>
+  <rect x="566" y="206" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="566" y="206" width="15.94" height="10" rx="3" fill="#5ce0be"/>
+  <text x="826" y="218" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">1,091</text>
+  <text x="992" y="218" font-size="19" fill="#5ce0be" font-weight="600" text-anchor="end" font-family="Consolas, Menlo, monospace">−84.8%</text>
+  </g>
+  <g><title>Git counts · mixed · repo-finish-check · check passed</title>
+  <text x="32" y="258" font-size="19" fill="#f4f7fb" font-weight="400">Git counts · mixed</text>
+  <rect x="266" y="246" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="266" y="246" width="53.09" height="10" rx="3" fill="#95b5de"/>
+  <text x="526" y="258" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">3,634</text>
+  <rect x="566" y="246" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="566" y="246" width="17.18" height="10" rx="3" fill="#5ce0be"/>
+  <text x="826" y="258" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">1,176</text>
+  <text x="992" y="258" font-size="19" fill="#5ce0be" font-weight="600" text-anchor="end" font-family="Consolas, Menlo, monospace">−67.6%</text>
+  </g>
+  <g><title>Git counts · clean · repo-finish-check · check passed</title>
+  <text x="32" y="298" font-size="19" fill="#f4f7fb" font-weight="400">Git counts · clean</text>
+  <rect x="266" y="286" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="266" y="286" width="2.22" height="10" rx="3" fill="#95b5de"/>
+  <text x="526" y="298" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">152</text>
+  <rect x="566" y="286" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="566" y="286" width="17.15" height="10" rx="3" fill="#ffc17c"/>
+  <text x="826" y="298" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">1,174</text>
+  <text x="992" y="298" font-size="19" fill="#ffc17c" font-weight="600" text-anchor="end" font-family="Consolas, Menlo, monospace">+672.4%</text>
+  </g>
+  <g><title>Short log search · focused-read · check passed</title>
+  <text x="32" y="338" font-size="19" fill="#f4f7fb" font-weight="400">Short log search</text>
+  <rect x="266" y="326" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="266" y="326" width="1.97" height="10" rx="3" fill="#95b5de"/>
+  <text x="526" y="338" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">135</text>
+  <rect x="566" y="326" width="176" height="10" rx="3" fill="#27384b"/>
+  <rect x="566" y="326" width="15.43" height="10" rx="3" fill="#ffc17c"/>
+  <text x="826" y="338" font-size="19" fill="#f4f7fb" font-weight="400" text-anchor="end" font-family="Consolas, Menlo, monospace">1,056</text>
+  <text x="992" y="338" font-size="19" fill="#ffc17c" font-weight="600" text-anchor="end" font-family="Consolas, Menlo, monospace">+682.2%</text>
+  </g>
+  <text x="32" y="393" font-size="17" fill="#5ce0be" font-weight="600" font-family="Consolas, Menlo, monospace">$</text>
+  <text x="54" y="393" font-size="17" fill="#f4f7fb" font-weight="400" font-family="Consolas, Menlo, monospace">python replay.py bench --json</text>
+  <text x="992" y="393" font-size="17" fill="#b2c2d3" font-weight="400" text-anchor="end">Counts include SKILL.md and commands</text>
+</svg>

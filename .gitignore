@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env*
+.venv/
+build/
+dist/
+out/
+reports/
+candidates/
+*.log
+*.jsonl
+*.jsonl.zst
+*.sqlite*
+.cache/
+.pytest_cache/
+.DS_Store

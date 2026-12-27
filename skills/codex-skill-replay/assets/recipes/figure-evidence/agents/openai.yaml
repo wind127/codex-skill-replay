@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figure Evidence"
+  short_description: "Locate figure numbers, citations and evidence in a paper"
+  default_prompt: "Use $figure-evidence to identify the source and data gaps for each proposed figure."

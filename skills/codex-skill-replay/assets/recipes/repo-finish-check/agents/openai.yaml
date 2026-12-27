@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Preflight"
+  short_description: "Check Git changes, upstream state and test entry points"
+  default_prompt: "Use $repo-finish-check to review local changes and identify candidate tests before handoff."

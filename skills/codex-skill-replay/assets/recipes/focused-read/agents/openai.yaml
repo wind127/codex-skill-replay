@@ -1,0 +1,4 @@
+interface:
+  display_name: "Focused Read"
+  short_description: "Locate keywords and line ranges in large local text files"
+  default_prompt: "Use $focused-read to find all matching lines and flag any omitted text."

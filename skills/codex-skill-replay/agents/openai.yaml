@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Skill Replay"
+  short_description: "Find repeated work and verify Codex skill activation"
+  default_prompt: "Use $codex-skill-replay to audit the past 30 days locally and test candidates before installing anything."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Output Delta"
+  short_description: "Check for changes in long logs or stable text snapshots"
+  default_prompt: "Use $output-delta to compare these outputs and report changes and error signals."
