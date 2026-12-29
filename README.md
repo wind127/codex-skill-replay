@@ -2,7 +2,7 @@
 
 # Codex Skill Replay
 
-If you keep asking Codex to repeat the same work, find the expensive steps in local sessions, turn them into reviewable skills, and check whether Codex actually runs them.
+If you keep asking Codex to repeat a task, check token usage in local sessions, turn repeated steps into reviewable skills and verify which scripts Codex actually ran.
 
 [![Six real helper runs on synthetic data. Four send less text, while a short log and a clean repository cost more.](docs/demo.svg)](#quick-start)
 
