@@ -12,7 +12,7 @@ If you keep asking Codex to repeat the same work, find the expensive steps in lo
 Follow the Quick start at https://github.com/wind127/codex-skill-replay on this machine, run only the synthetic demo and report the six checks without reading personal sessions or installing skills.
 ```
 
-Git and Python 3.10+ are enough. No API key, package install or service is required. After cloning, the demo runs offline. Use `python3` if your Python command has that name.
+Run these commands with Git and Python 3.10+ (use `python3` if needed). After cloning, the demo runs offline with no extra packages or API key.
 
 ```sh
 git clone https://github.com/wind127/codex-skill-replay.git
@@ -20,7 +20,13 @@ cd codex-skill-replay
 python replay.py demo
 ```
 
-Look for **6 PASS rows** and `Demo complete. No personal sessions read. No skills installed.` The synthetic ledger has 8 responses, 44,960 total tokens and 32,800 cached input tokens. The chart uses **characters**, including instructions and calls. Two cases get more expensive. A passing check means the answer matched, regardless of cost.
+Look for **6 rows ending in PASS** and this final line.
+
+```text
+Demo complete. No personal sessions read. No skills installed.
+```
+
+PASS means the answer matched. Four cases used fewer **characters**, including instructions and calls. The short log and clean repository used more. The separate token totals cover 8 synthetic responses and 44,960 tokens, including 32,800 cached input tokens.
 
 ## Audit the last 30 days
 
@@ -42,12 +48,19 @@ The default home is `CODEX_HOME` or `~/.codex`. Use `--home DIR` for another loc
 
 ## Use it as a Codex skill
 
+**Preview the [main skill](skills/codex-skill-replay/SKILL.md).** Look for `PREVIEW  /  codex-skill-replay`. This command writes no files.
+
 ```sh
 python replay.py install
+```
+
+**Install only after reviewing the source.** This creates `~/.agents/skills/codex-skill-replay` with the runner and four recipe templates. The helpers stay inactive and your instructions stay unchanged. Existing skill directories are never overwritten.
+
+```sh
 python replay.py install --apply
 ```
 
-The first command previews. The second creates the [main skill](skills/codex-skill-replay/SKILL.md) in `~/.agents/skills/codex-skill-replay`. It includes its runner and recipe assets. It does not install four active helpers or edit your instructions. Try this in a fresh Codex session.
+In a fresh Codex session, try this on a local history you have permission to review.
 
 > Use $codex-skill-replay to review my last 30 days locally. Pick one repeated task, test a smaller workflow, and show the evidence before changing anything.
 
@@ -62,18 +75,30 @@ For a recurring pattern outside the four recipes, the main skill guides Codex th
 | [output-delta](skills/codex-skill-replay/assets/recipes/output-delta/SKILL.md) | Rechecking stable long outputs or comparing two files | The stream is short or changes continuously |
 | [repo-finish-check](skills/codex-skill-replay/assets/recipes/repo-finish-check/SKILL.md) | Checking Git changes, upstream and test candidates | You just need the branch name |
 
+**Test and stage a copy.** These commands check the long and short logs, then copy the helper into `candidates/focused-read/` for review.
+
 ```sh
 python replay.py bench --skill focused-read
 python replay.py stage focused-read --out candidates
-python replay.py install focused-read --apply
-python replay.py rules focused-read
 ```
 
-Review the staged files before the third command. Installation copies the **bundled** version, never local edits. To stage every recommendation in a new folder, run `python replay.py audit --days 30 --stage review`. Existing skill directories are never overwritten. Git is required for the repository helper. PDF text extraction needs `pypdf`; DOCX, Markdown, TeX and plain text use the standard library. Some helper output labels are in Chinese.
+**Review before installing.** Check `SKILL.md` and `scripts/focus.py` in the candidate folder. The next command installs the **bundled version** in `~/.agents/skills/focused-read`. Edits to the candidate copy stay in `candidates/`.
+
+```sh
+python replay.py install focused-read --apply
+```
+
+To stage all recommendations from an authorized local history, run `python replay.py audit --days 30 --stage review` with a fresh `review/` folder. The repository helper needs Git. PDF text extraction needs `pypdf`. DOCX, Markdown, TeX and plain text use the standard library. Some helper output labels are in Chinese.
 
 ## Verify automatic use
 
-`rules` prints suggested instructions. It never edits AGENTS.md. After approving your chosen rules, add them only at the intended scope. Start fresh sessions, one natural request per test, without typing a skill name.
+`rules` prints suggested instructions and leaves `AGENTS.md` unchanged.
+
+```sh
+python replay.py rules focused-read
+```
+
+Add only the rules you approve at the intended scope. Start fresh sessions, one natural request per test, without typing a skill name.
 
 1. Positive example — “Find all retry markers in this large log, include line numbers and one line of context.”
 2. Negative example — “How many checks passed in this one-line summary?”

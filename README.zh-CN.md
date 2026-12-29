@@ -12,7 +12,7 @@
 请按 https://github.com/wind127/codex-skill-replay 的快速开始在本机运行合成演示，返回六项核验结果，不读取个人会话，不安装技能。
 ```
 
-只需 Git 和 Python 3.10 以上版本，无需密钥、额外软件包或在线服务。克隆后演示可离线运行。如果本机命令名是 `python3`，请用它替换 `python`。
+准备好 Git 和 Python 3.10 或更高版本，按需将 `python` 换成 `python3`。克隆后可离线运行，无需额外软件包或密钥。
 
 ```sh
 git clone https://github.com/wind127/codex-skill-replay.git
@@ -20,7 +20,13 @@ cd codex-skill-replay
 python replay.py demo
 ```
 
-出现 **6 行 PASS** 和 `Demo complete. No personal sessions read. No skills installed.` 即演示成功。合成记录包含 8 次响应、44,960 个总 Token，其中 32,800 个为缓存输入。图中比较的是**字符数**，计入说明和调用命令。PASS 表示答案符合预期，其中两项实际消耗更高。
+看到 **6 行以 PASS 结尾的结果**，并在末尾看到下面这行，就说明演示成功。
+
+```text
+Demo complete. No personal sessions read. No skills installed.
+```
+
+PASS 表示答案符合预期。计入说明和调用命令后，四项的**字符数**减少，短日志和干净仓库两项反而增加。另列的 Token 统计来自 8 次合成响应，共 44,960 个 Token，其中 32,800 个为缓存输入。
 
 ## 分析最近 30 天
 
@@ -42,12 +48,19 @@ python replay.py audit --days 7 --json
 
 ## 作为 Codex 技能使用
 
+**先预览[主技能](skills/codex-skill-replay/SKILL.md)。** 这条命令只显示 `PREVIEW  /  codex-skill-replay` 等提示，不写入文件。
+
 ```sh
 python replay.py install
+```
+
+**核对源码后再安装。** 下面的命令在 `~/.agents/skills/codex-skill-replay` 中创建主技能，包含运行程序和四个候选模板。四个助手不会一起启用，已有指令保持不变，安装程序也不会覆盖同名技能目录。
+
+```sh
 python replay.py install --apply
 ```
 
-第一条命令只预览。第二条在 `~/.agents/skills/codex-skill-replay` 中创建[主技能](skills/codex-skill-replay/SKILL.md)，包含运行程序和候选模板。四个助手不会一起启用，也不会修改全局规则。在新会话中可以这样说。
+确认有权检查本机会话记录后，在新的 Codex 会话中试试这句话。
 
 > 用 $codex-skill-replay 在本地复盘最近 30 天，选一项重复工作，实测更省的做法，先给依据，暂不修改配置。
 
@@ -62,18 +75,30 @@ python replay.py install --apply
 | [output-delta](skills/codex-skill-replay/assets/recipes/output-delta/SKILL.md) | 复查预计不变的长输出，比较两份文件 | 输出很短或持续变化 |
 | [repo-finish-check](skills/codex-skill-replay/assets/recipes/repo-finish-check/SKILL.md) | 检查 Git 本地改动、上游和测试入口 | 只问当前分支名 |
 
+**先测试，再生成审阅副本。** 下面两条命令核对长日志和短日志的结果，再把候选技能复制到 `candidates/focused-read/`。
+
 ```sh
 python replay.py bench --skill focused-read
 python replay.py stage focused-read --out candidates
-python replay.py install focused-read --apply
-python replay.py rules focused-read --lang zh
 ```
 
-执行第三条前请审阅候选文件。安装命令复制**内置版本**，不会自动带入候选目录中的手动修改。若想一次生成所有推荐项，在新目录运行 `python replay.py audit --days 30 --stage review`。不会覆盖同名技能。仓库检查需要 Git，PDF 文本提取需要 `pypdf`。DOCX、Markdown、TeX 和纯文本只用标准库。部分脚本用中文标记结果。
+**审阅后再安装。** 先检查候选目录中的 `SKILL.md` 和 `scripts/focus.py`。下条命令会把**内置版本**安装到 `~/.agents/skills/focused-read`。对审阅副本的修改只留在 `candidates/` 中。
+
+```sh
+python replay.py install focused-read --apply
+```
+
+如需一次生成所有推荐项，可在获准检查本机会话后运行 `python replay.py audit --days 30 --stage review`，将副本放在新的 `review/` 目录中。仓库检查需要 Git，PDF 文本提取需要 `pypdf`。DOCX、Markdown、TeX 和纯文本只用标准库。部分脚本用中文标记结果。
 
 ## 验证自动触发
 
-`rules` 只打印建议，不会修改 AGENTS.md。确认规则和适用范围后再加入对应的指令文件。在独立新会话中用自然语言测试，每次一条，不写技能名。
+`rules` 只打印建议，不会修改 `AGENTS.md`。
+
+```sh
+python replay.py rules focused-read --lang zh
+```
+
+确认规则和适用范围后再加入对应的指令文件。在独立新会话中用自然语言测试，每次一条，不写技能名。
 
 1. 应触发的例子是“找出这份长日志里的所有重试标记，给出行号和上下各一行”。
 2. 不应触发的例子是“这份只有一行的摘要里有几项通过？”
