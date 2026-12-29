@@ -28,6 +28,12 @@ Demo complete. No personal sessions read. No skills installed.
 
 PASS means the answer matched. Four cases used fewer **characters**, including instructions and calls. The short log and clean repository used more. The separate token totals cover 8 synthetic responses and 44,960 tokens, including 32,800 cached input tokens.
 
+### Reading the demo
+
+Each row lists the original size, the size with the helper, the percentage change and the correctness check. A positive percentage means more text. A `FAIL` row or a mismatched replay returns exit code 1. Check the named case with `python replay.py bench` before using a helper. Exit code 2 indicates an input, coverage or local file error. Check the command's `--help` and local permissions. If the optional tokenizer is unavailable, omit `--tokens` for a character comparison.
+
+Only `rules` accepts `--lang`. For example, `python replay.py rules focused-read --lang zh` prints a Chinese suggestion. Help, demo output and error messages stay in English. [中文结果与排错说明](README.zh-CN.md#如何读懂演示结果)
+
 ## Audit the last 30 days
 
 Run this only on a Codex home you are allowed to inspect. It includes archived sessions and child agents. The CLI reports counts without exporting conversations or executing recorded commands.

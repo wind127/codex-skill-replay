@@ -58,7 +58,8 @@ def parser():
             sub.add_argument("--dest", type=Path, help="Personal skills directory or a test destination.")
             sub.add_argument("--apply", action="store_true", help="Write the selected skills. Never overwrite.")
         if name == "rules":
-            sub.add_argument("--lang", choices=("en", "zh"), default="en")
+            sub.add_argument("--lang", choices=("en", "zh"), default="en",
+                             help="Language of the suggested rules only (default: en).")
     return p
 
 

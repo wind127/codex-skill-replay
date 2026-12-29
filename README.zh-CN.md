@@ -28,6 +28,17 @@ Demo complete. No personal sessions read. No skills installed.
 
 PASS 表示答案符合预期。计入说明和调用命令后，四项的**字符数**减少，短日志和干净仓库两项反而增加。另列的 Token 统计来自 8 次合成响应，共 44,960 个 Token，其中 32,800 个为缓存输入。
 
+### 如何读懂演示结果
+
+每行从左到右是样例名称、原始大小、使用助手后的大小、变化百分比和核验结果。正数表示文本增加，负数表示减少。末行 `Demo complete` 表示演示运行结束，未读取个人会话或安装技能。仍需检查六行的结果。
+
+| 输出或现象 | 含义与处理方法 |
+|---|---|
+| `FAIL` 或退出码 1 | 样例答案或历史回放不一致。先用 `python replay.py bench` 定位失败样例，再决定是否采用。 |
+| `unrecognized arguments: --lang` | 只有 `rules` 接受语言选项。运行 `python replay.py rules focused-read --lang zh` 打印中文建议。帮助、演示结果和报错仍用英文。 |
+| `No local session files found` | 审计时用 `--home` 指向已授权的 `sessions/` 的上一级目录。合成演示不需要这一步。 |
+| `I/O error` 或退出码 2 | 核对命令参数、有效输入文件和读写权限。若仅缺少可选的分词器缓存，可去掉 `--tokens`，改按字符比较。 |
+
 ## 分析最近 30 天
 
 仅在获准检查的 Codex 目录上运行，范围包括归档和子代理。命令行工具只输出统计，不导出会话，也不执行历史命令。
