@@ -19,6 +19,14 @@ END = START + timedelta(days=2)
 HOME = Path("mock-home")
 
 
+class TimestampTests(unittest.TestCase):
+    def test_invalid_offset_must_not_shift_the_count_to_another_day(self):
+        for offset in ("+00:60", "-06:79", "+24:00"):
+            with self.subTest(offset=offset):
+                self.assertIsNone(ledger._timestamp("2025-02-01T00:01:00" + offset))
+        self.assertEqual(ledger._timestamp("2025-02-01T05:30:00+05:30"), START)
+
+
 def event(kind, second=0, **payload):
     stamp = (START + timedelta(seconds=second)).isoformat().replace("+00:00", "Z")
     return {"type": kind, "timestamp": stamp, "payload": payload}

@@ -93,6 +93,9 @@ def _timestamp(value):
     # Python 3.10 only accepts three or six fractional digits and explicit offsets.
     if value.endswith("Z"):
         value = value[:-1] + "+00:00"
+    elif re.search(r"[+-]\d\d:?[6-9]\d$", value):
+        # fromisoformat normalizes +00:60 to +01:00, even across a day boundary.
+        return None
     if value[19:20] == ".":
         offset = max(value.find("+", 20), value.find("-", 20))
         if offset > 20:
