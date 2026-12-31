@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "codex-skill-replay" / "scripts"))
-from replaylib import ledger
+from replaylib import cli, ledger
 
 
 START = datetime(2025, 2, 1, tzinfo=timezone.utc)
@@ -20,6 +20,23 @@ HOME = Path("mock-home")
 
 
 class TimestampTests(unittest.TestCase):
+    def test_invalid_bound_fails_before_opening_the_session_folder(self):
+        for command in ("audit", "triggers"):
+            for bound in ("start", "end"):
+                for invalid in ("", "2025-02-01T00:01:00+00:60", "2025-02-01T00:01:00-0679"):
+                    with self.subTest(command=command, bound=bound, invalid=invalid):
+                        args = cli.parser().parse_args([command, f"--{bound}", invalid, "--home", str(HOME)])
+                        with patch.object(ledger, "audit") as scan, self.assertRaisesRegex(ValueError, bound):
+                            cli.audit(args)
+                        scan.assert_not_called()
+
+    def test_event_and_cli_agree_on_offset_and_fraction(self):
+        expected = START + timedelta(microseconds=123456)
+        for offset in ("+05:30", "+0530"):
+            value = "2025-02-01T05:30:00.123456789" + offset
+            self.assertEqual(ledger._timestamp(value), expected)
+            self.assertEqual(cli.window(value, 0), (expected, expected))
+
     def test_invalid_offset_must_not_shift_the_count_to_another_day(self):
         for offset in ("+00:60", "-06:79", "+24:00"):
             with self.subTest(offset=offset):
@@ -79,6 +96,47 @@ def run_audit(files, observe=None):
 
 
 class LedgerTests(unittest.TestCase):
+    def shards(self, first, second):
+        for live, archived in ((first, second), (second, first)):
+            yield run_audit({"sessions/part.jsonl": encode(meta(), *live),
+                             "archived_sessions/part.jsonl": encode(meta(), *archived)})
+
+    def test_response_first_seen_before_window_is_never_charged_again(self):
+        copies = self.shards([direct("repeat", -1, usage(110))], [direct("repeat", 1, usage(110))])
+        for report in copies:
+            self.assertEqual(report["total_tokens"], 0)
+            self.assertEqual(report["responses"], 0)
+            self.assertEqual(report["threads"], 0)
+            self.assertEqual(report["daily"], {})
+            self.assertEqual(report["issues"]["duplicate_response"], 1)
+
+    def test_response_belongs_to_earliest_valid_utc_day_across_files(self):
+        first = usage(150, 90, 8, 3)
+        copies = self.shards([direct("r", 86399, first)], [
+            direct("r", 86400, first), direct("b", 86401, usage(11, 5, 2, 1))])
+        for report in copies:
+            self.assertEqual(report["responses"], 2)
+            self.assertEqual(report["total_tokens"], 171)
+            self.assertEqual(report["uncached_input_tokens"], 66)
+            self.assertEqual(report["reasoning_output_tokens"], 4)
+            self.assertEqual(report["daily"]["2025-02-01"]["total_tokens"], 158)
+            self.assertEqual(report["daily"]["2025-02-02"]["total_tokens"], 13)
+
+    def test_counter_replay_before_the_window_keeps_the_high_water_mark(self):
+        for report in self.shards([counter(-8, usage(100, 40, 8, 3))], [
+                counter(-5, usage(10)), counter(1, usage(105, 42, 10, 4))]):
+            self.assertEqual(report["total_tokens"], 7)
+            self.assertEqual(report["uncached_input_tokens"], 3)
+            self.assertEqual(report["reasoning_output_tokens"], 1)
+            self.assertEqual(report["issues"]["counter_regression"], 1)
+
+    def test_equal_timestamp_legacy_increments_are_not_a_single_long_response(self):
+        for report in self.shards([counter(1, usage(70000))], [counter(1, usage(130000))]):
+            self.assertEqual(report["total_tokens"], 130000)
+            self.assertEqual(report["legacy_events"], 2)
+            self.assertEqual(report["long_context_responses"], 0)
+            self.assertNotIn("counter_regression", report["issues"])
+
     def test_direct_wins_and_deduplicates_globally(self):
         data = encode(
             meta(), counter(-2, usage(1)), counter(0, usage(900)),

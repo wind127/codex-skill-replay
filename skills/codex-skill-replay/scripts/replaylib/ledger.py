@@ -93,9 +93,12 @@ def _timestamp(value):
     # Python 3.10 only accepts three or six fractional digits and explicit offsets.
     if value.endswith("Z"):
         value = value[:-1] + "+00:00"
-    elif re.search(r"[+-]\d\d:?[6-9]\d$", value):
+    elif zone := re.search(r"([+-]\d\d):?(\d\d)$", value):
         # fromisoformat normalizes +00:60 to +01:00, even across a day boundary.
-        return None
+        if int(zone[2]) >= 60:
+            return None
+        if value[-3] != ":":
+            value = value[:zone.start()] + zone[1] + ":" + zone[2]
     if value[19:20] == ".":
         offset = max(value.find("+", 20), value.find("-", 20))
         if offset > 20:
@@ -192,16 +195,24 @@ class _Legacy:
             self.issues["invalid_counter"] += 1
             return
         if day is None:
-            if self.baseline_time is None or stamp > self.baseline_time:
-                self.baseline_time = stamp
-                self.previous = current
+            # A replay just before the window must not lower the amount already counted.
+            # Keep one high-water snapshot even if an older archive is visited last.
+            if self.baseline_time is not None:
+                total, previous = current["total_tokens"], self.previous["total_tokens"]
+                if ((stamp > self.baseline_time and total < previous)
+                        or (stamp < self.baseline_time and total > previous)):
+                    self.issues["counter_regression"] += 1
+                if (total, stamp) <= (previous, self.baseline_time):
+                    return
+            self.baseline_time = stamp
+            self.previous = current
             return
         last = _usage(info.get("last_token_usage")) if self.previous is None else None
         self.pending.append((stamp, current, last))
 
     def merge(self, daily):
         # A newer live file may be visited before an older archived prefix.
-        self.pending.sort(key=lambda item: item[0])
+        self.pending.sort(key=lambda item: (item[0], item[1]["total_tokens"]))
         for stamp, current, last in self.pending:
             self._delta(current, last, stamp.date().isoformat(), daily)
 
@@ -252,7 +263,7 @@ class _Report:
         self.daily = defaultdict(Counter)
         self.issues = Counter()
         self.sessions = {}
-        self.responses = set()
+        self.responses = {}
 
     def scan(self, lines, archive=False, compressed=False):
         self.files += 1
@@ -292,7 +303,7 @@ class _Report:
                 thread.turn = turn_id
             day = stamp.date().isoformat() if stamp >= self.start else None
             if kind == "token_usage_record":
-                self.direct(thread, body, day)
+                self.direct(thread, body, stamp)
             elif kind == "token_count":
                 if thread.legacy is not None:
                     thread.legacy.record(body.get("info"), stamp, day)
@@ -310,7 +321,7 @@ class _Report:
                 if self.observe is not None:
                     self.observe(sid, thread.turn, thread.sub, stamp, kind, body)
 
-    def direct(self, thread, body, day):
+    def direct(self, thread, body, stamp):
         response = body.get("response_id")
         usage = _usage(body.get("usage"))
         if not isinstance(response, str) or not response:
@@ -325,13 +336,19 @@ class _Report:
         thread.legacy = None
         if response in self.responses:
             self.issues["duplicate_response"] += 1
-            return
-        self.responses.add(response)
-        if day:
-            thread.active = True
-            _tally(self.daily[day], usage)
+            previous = self.responses[response]
+            if previous is None or previous[0] <= stamp:
+                return
+        # Attribute once at the earliest valid event, independent of shard order.
+        # An ID already present before the window needs no retained usage details.
+        self.responses[response] = (stamp, thread, usage) if stamp >= self.start else None
 
     def finish(self):
+        for record in self.responses.values():
+            if record is not None:
+                stamp, thread, usage = record
+                thread.active = True
+                _tally(self.daily[stamp.date().isoformat()], usage)
         stats = dict(files=self.files, valid_files=self.valid_files, compressed_files=self.compressed_files,
                      threads=0, archived_threads=0, subagent_threads=0)
         for thread in self.sessions.values():

@@ -63,15 +63,14 @@ def parser():
     return p
 
 
-def window(end, days):
+def window(end, days, *, bound="end"):
+    now = datetime.now(timezone.utc) if end is None else ledger._timestamp(end)
     try:
-        now = datetime.fromisoformat(end.replace("Z", "+00:00")) if end else datetime.now(timezone.utc)
-        if now.utcoffset() is None:
+        if now is None:
             raise ValueError
-        now = now.astimezone(timezone.utc)
         return now - timedelta(days=days), now
     except (OverflowError, ValueError):
-        raise ValueError("Use a valid end time with an offset, e.g. 2026-01-02T00:00:00Z.") from None
+        raise ValueError(f"Use a valid {bound} time with an offset, e.g. 2026-01-02T00:00:00Z.") from None
 
 
 def audit(args):
@@ -91,9 +90,9 @@ def audit(args):
         start, end = demo.END - timedelta(days=1), demo.END
         usage = ledger.audit_sample(demo.records(), start, end, observe)
     else:
-        start, end = window(args.end, args.days)
-        if args.start:
-            start = window(args.start, 0)[1]
+        start, end = window(args.end, args.days if args.start is None else 0)
+        if args.start is not None:
+            start = window(args.start, 0, bound="start")[1]
             if start >= end:
                 raise ValueError("Choose a start earlier than the end.")
         home = (args.home or Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")).expanduser()

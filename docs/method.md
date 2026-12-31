@@ -4,14 +4,16 @@
 
 ## Session accounting / 会话用量
 
-Scan ordinary files under `sessions/` and `archived_sessions/`. Select by the event timestamp in a half-open UTC window, not by file creation time. The window can begin in an old thread. A wide scan may read many GB even for a short period. No history index is created.
+Scan ordinary files under `sessions/` and `archived_sessions/`. The UTC window includes events at `--start` and excludes those at `--end`. Both bounds use the same parser as the event timestamps. Include an offset such as `Z`, `+05:30` or `+0530`. The window can begin in an old thread. A wide scan may read many GB even for a short period. No history index is created.
 
-- Prefer per-response `token_usage_record.usage` for each thread. Deduplicate response IDs. Skip foreign records and inherited prefixes. A fork without a boundary is treated conservatively.
-- For a thread with no usable per-response records, use positive deltas of `token_count` cumulative snapshots. Keep the latest pre-window baseline. Repeated counters add nothing. The two sources are never summed. In a mixed migration, legacy-only portions of a thread with direct records can be missed.
+- Prefer per-response `token_usage_record.usage` for each thread. Count each response ID once at its earliest valid occurrence across live and archived files. A later copy cannot move a response into the window or onto a different UTC day. Skip foreign records and inherited prefixes. A fork without a boundary is treated conservatively.
+- For a thread with no usable per-response records, use positive deltas of `token_count` cumulative snapshots. Use the largest valid total observed before the window as the baseline. For equal timestamps, process smaller totals first. Repeated counters add nothing. The two sources are never summed. In a mixed migration, legacy-only portions of a thread with direct records can be missed.
 - Subagents contribute their own new requests. `total_tokens = input_tokens + output_tokens`. Subtract cached input **once** to measure uncached input. Reasoning is part of output. This is not a billing calculator.
 - The JSON includes `valid_files`, `issues`, daily counts, long contexts (at least 100,000 input tokens) and compaction events. Partial reads can still produce numbers. Check flags for missing compression support, counter regressions, unreadable files or incomplete forks. Input with no readable headers returns exit 2.
 
-按事件时间取 UTC 左闭右开区间，旧会话也可能有窗口内的新工作，因此短时间段仍可能扫描大量文件。逐响应计量优先，按响应标识去重。线程没有可用逐响应记录时才用旧累计值差分，并保留窗口前的基线。格式切换期间，同一线程只有旧计量的部分可能漏计。子代理只计算自己的新请求。缓存和推理不可重复相加。先看 `issues`，部分文件不可读时仍可能得到非零结果。没有可读会话头时退出码为 2。
+按事件时间取 UTC 区间，包含 `--start`，不包含 `--end`。起止时间与事件时间使用同一解析规则，请带上 `Z`、`+05:30` 或 `+0530` 等时区标记。旧会话也可能有窗口内的新工作，因此短时间段仍可能扫描大量文件。逐响应计量优先，同一响应标识按活动文件和归档文件中最早的有效时间计入一次。跨日重放不会改变归属日期，窗口前已有的响应不会重新计入。
+
+线程没有可用逐响应记录时才用旧累计值差分。以窗口前最大的有效累计总量为基线，时间戳相同的记录按总量从小到大处理。格式切换期间，同一线程只有旧计量的部分可能漏计。子代理只计算自己的新请求。缓存和推理不可重复相加。先看 `issues`，部分文件不可读时仍可能得到非零结果。没有可读会话头时退出码为 2。
 
 ## Recurring work / 重复工作
 
